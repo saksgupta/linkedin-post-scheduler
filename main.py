@@ -10,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from ai_writing import router as ai_router
 from database import initialize_database
 from manage_posts import router as manage_router
 from uploads import LIMIT
@@ -54,6 +55,7 @@ app.include_router(linkedin_router)
 app.include_router(posts_router)
 app.include_router(manage_router)
 app.include_router(uploads_router)
+app.include_router(ai_router)
 
 FRONTEND_PATH = Path(__file__).with_name("frontend")
 app.mount("/assets", StaticFiles(directory=FRONTEND_PATH / "assets"), name="assets")

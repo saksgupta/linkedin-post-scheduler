@@ -137,3 +137,18 @@ nav a:hover { text-decoration: underline; }
 .previews .button, td .button { margin: .25rem .3rem .25rem 0; }
 td { white-space: pre-line; overflow-wrap: anywhere; }
 #filter { display: block; margin-top: .4rem; }
+
+.ai-panel {
+  margin: 0 0 1.25rem;
+  padding: .85rem 1rem;
+  border: 1px solid #a7bfd3;
+  border-radius: .5rem;
+  background: #f7fbff;
+}
+.ai-panel summary { color: #095386; cursor: pointer; font-weight: 600; }
+.ai-panel form { margin-top: .85rem; }
+.ai-options { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.ai-options select { width: 100%; }
+.ai-result { padding: .75rem 0; border-top: 1px solid #d9e4ee; }
+.ai-result h3 { margin: 0 0 .4rem; font-size: 1rem; }
+.ai-result p { margin: 0 0 .6rem; white-space: pre-wrap; overflow-wrap: anywhere; }

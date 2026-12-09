@@ -41,6 +41,87 @@ function button(label, action) {
   return item;
 }
 
+const draftActions = ["rewrite", "tone"];
+const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+function updateAIOptions() {
+  const action = $("ai-action").value;
+  $("ai-topic-field").hidden = draftActions.includes(action);
+  $("ai-tone-field").hidden = action === "hashtags";
+  $("ai-count-field").hidden = action !== "calendar";
+  $("ai-topic").placeholder = action === "hashtags" ? "Leave blank to use the current draft" : "Enter a topic or theme";
+}
+
+function useAIResult(action, text) {
+  const editor = $("content");
+  const current = editor.value.trim();
+  const append = action === "hashtags";
+  const calendar = action === "calendar";
+  const next = append ? [current, text].filter(Boolean).join("\n\n") : text;
+  if (next.length > editor.maxLength) {
+    show("ai-message", "This result would put the post over 3,000 characters.", true);
+    return;
+  }
+  if (calendar) {
+    if ((current || files.length || editing || $("date").value) &&
+        !confirm("Open a new editor for this calendar draft? Any unsaved edits will be lost.")) return;
+    openEditor();
+  } else if (!append && current && next !== current && !confirm("Replace the current post content?")) {
+    return;
+  }
+  editor.value = next;
+  updateCount();
+  editor.focus();
+}
+
+async function generateAI(event) {
+  event.preventDefault();
+  const action = $("ai-action").value;
+  const draft = $("content").value.trim();
+  const topic = $("ai-topic").value.trim();
+  const text = draftActions.includes(action) ? draft : topic || (action === "hashtags" ? draft : "");
+  if (!text) {
+    show("ai-message", draftActions.includes(action) ? "Enter post content in the editor first." : "Enter a topic or theme.", true);
+    return;
+  }
+  $("ai-submit").disabled = true;
+  $("ai-results").replaceChildren();
+  show("ai-message", "Generating with Gemini...");
+  try {
+    const { items } = await api("/ai/generate", "POST", {
+      action, text, tone: $("ai-tone").value, count: Number($("ai-count").value),
+    });
+    items.forEach((item, index) => {
+      const result = node("article");
+      result.className = "ai-result";
+      if (action === "ideas") result.append(node("h3", weekdays[index]));
+      if (action === "calendar") result.append(node("h3", "Post " + (index + 1)));
+      result.append(node("p", item));
+      if (action === "ideas") {
+        result.append(button("Use as topic", () => {
+          $("ai-action").value = "post";
+          updateAIOptions();
+          $("ai-topic").value = item;
+          $("ai-topic").focus();
+        }));
+      } else {
+        const label = { hashtags: "Add hashtags to post", calendar: "Open as new post" }[action] || "Use in editor";
+        result.append(button(label, () => useAIResult(action, item)));
+      }
+      $("ai-results").append(result);
+    });
+    show("ai-message", action === "calendar" ? "Open each draft in the editor to review and schedule it." : "");
+  } catch (error) {
+    show("ai-message", error.message, true);
+  } finally {
+    $("ai-submit").disabled = false;
+  }
+}
+
+$("ai-action").addEventListener("change", updateAIOptions);
+$("ai-form").addEventListener("submit", generateAI);
+updateAIOptions();
+
 const fields = {
   event: [["Event name"], ["Event date and time", "datetime-local"], ["Description"], ["Event link", "url"]],
   celebration: [["Achievement, certification, promotion, or milestone"], ["What would you like to celebrate?"]],

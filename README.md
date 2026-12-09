@@ -1,540 +1,483 @@
 # LinkedIn Post Scheduler
 
-## 1. Project Overview
+LinkedIn Post Scheduler is a FastAPI application for writing, reviewing, scheduling, publishing, and managing LinkedIn posts. It provides a browser dashboard, LinkedIn OAuth 2.0 authentication, SQLite-backed post storage, media attachments, an optional Gemini AI writing assistant, and a background scheduler.
 
-LinkedIn Post Scheduler is a web application that allows users to connect their LinkedIn account, create posts manually and publish them immediately or at a scheduled date and time.
+The application can publish text, image, video, and document posts, as well as event, celebration, and job announcements.
 
-The application stores scheduled posts in a SQLite database. A background scheduler checks for pending posts and automatically publishes them using the LinkedIn API.
+## Features
 
-The project also handles authentication, secure token storage, media uploads, retry mechanisms, duplicate-post prevention and publishing status.
+- Connect and sign out of LinkedIn accounts through OAuth 2.0
+- Create drafts and reuse them across edits
+- Write text posts, media posts, documents, events, celebrations, and job announcements
+- Upload JPG, PNG, MP4, PDF, DOCX, or PPTX attachments up to 25 MB each
+- Preview DOCX and PPTX document text
+- Publish immediately or schedule a post for a future date and time
+- Edit drafts and scheduled posts
+- Cancel scheduled posts and delete drafts
+- Retry confirmed failed posts
+- Automatically run scheduled posts every 10 seconds
+- Use APScheduler for background processing
+- Encrypt LinkedIn access tokens with Fernet
+- Store browser sessions in hashed, seven-day SQLite sessions
+- Prevent duplicate submissions and conflicting workers
+- Retry eligible temporary failures with increasing delays
+- Flag uncertain publishing outcomes for manual verification
+- Generate posts, rewrites, tones, hashtags, weekly ideas, and content calendars with Gemini
 
-This application uses normal software automation and does not require any AI model or LLM.
-
-## 2. Project Features
-
-- Connect a LinkedIn account using OAuth 2.0.
-- Create LinkedIn posts manually.
-- Add text, hashtags, links and emojis.
-- Upload and preview supported media.
-- Publish posts immediately.
-- Schedule posts for a future date and time.
-- Edit or cancel pending posts.
-- Automatically publish scheduled posts.
-- Store post history in a database.
-- Retry eligible temporary API failures.
-- Prevent duplicate post processing.
-- Encrypt LinkedIn access tokens.
-- Track post status and errors.
-
-## 3. Technology Stack
+## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Backend programming language |
-| FastAPI | Backend framework and REST APIs |
-| HTML | Frontend structure |
-| CSS | Frontend styling |
-| JavaScript | Frontend functionality |
-| SQLite | Database |
-| APScheduler 3.x | Background job scheduling |
-| Uvicorn | Application server |
-| LinkedIn OAuth 2.0 | User authorization |
-| LinkedIn REST API | Publishing posts and media |
-| Cryptography / Fernet | Access token encryption |
-| Git and GitHub | Version control |
+| Python 3.11+ | Backend programming language |
+| FastAPI | REST API framework |
+| Uvicorn | ASGI application server |
+| SQLite | Local application database |
+| APScheduler 3.11 | Background scheduling |
+| LinkedIn OAuth 2.0 | Account connection |
+| LinkedIn REST API | Post and media publishing |
+| Google Gemini API | Optional AI writing assistance |
+| `google-genai` | Gemini API client |
+| Cryptography / Fernet | Access-token encryption |
+| HTML, CSS, and JavaScript | Browser dashboard |
 
-## 4. Project Structure
+## Project Structure
 
-The following are the main files and components used in the project.
+```text
+linkedin-post-scheduler/
+|-- main.py                 # FastAPI application and lifespan
+|-- ai_writing.py           # Gemini writing assistant API
+|-- database.py             # SQLite schema and database operations
+|-- linkedin_auth.py        # LinkedIn OAuth flow
+|-- linkedin_api.py         # LinkedIn post publishing
+|-- linkedin_media.py       # LinkedIn image, video, and document uploads
+|-- manage_posts.py         # Drafts, editing, cancellation, retry, and deletion
+|-- posts.py                # Post listing and scheduling
+|-- scheduler.py            # Due-post processing and retries
+|-- security.py             # Fernet token encryption
+|-- sessions.py             # Browser-session and write-request checks
+|-- uploads.py              # Attachment validation and storage
+|-- test_gemini.py          # Manual Gemini API test
+|-- frontend/
+|   |-- index.html
+|   `-- assets/
+|       |-- dashboard.js
+|       `-- styles.css
+|-- tests/
+|   |-- test_scheduler.py
+|   `-- test_upgrade.py
+|-- uploads/                # Local uploaded-file storage
+|-- scheduler.db            # SQLite database
+|-- requirements.txt
+|-- .env.example
+|-- .env
+`-- README.md
+```
 
-    linkedin-post-scheduler/
-    |
-    |-- main.py
-    |-- database.py
-    |-- linkedin_auth.py
-    |-- linkedin_api.py
-    |-- linkedin_media.py
-    |-- scheduler.py
-    |-- security.py
-    |-- sessions.py
-    |-- posts.py
-    |-- manage_posts.py
-    |-- uploads.py
-    |
-    |-- uploads/
-    |-- tests/
-    |
-    |-- requirements.txt
-    |-- .env
-    |-- .env.example
-    |-- .gitignore
-    |-- scheduler.db
-    |-- README.md
-
-The above is a logical representation of the main project components. Refer to the repository for their exact directory locations.
-
-## 5. Explanation of Each File
-
-| File | Responsibility |
-|---|---|
-| main.py | Main entry point. Starts the FastAPI application and background scheduler. |
-| database.py | Connects to SQLite and manages database operations. |
-| linkedin_auth.py | Handles LinkedIn login, OAuth authorization and access token retrieval. |
-| linkedin_api.py | Sends publishing requests to the LinkedIn API. |
-| linkedin_media.py | Handles image and video uploads to LinkedIn. |
-| scheduler.py | Checks scheduled posts and handles publishing and retries. |
-| security.py | Encrypts and decrypts LinkedIn access tokens. |
-| sessions.py | Manages browser sessions and account access. |
-| posts.py | Handles post creation and scheduling requests. |
-| manage_posts.py | Handles post management operations such as editing, cancellation and retrying. |
-| uploads.py | Validates and manages uploaded attachments. |
-| requirements.txt | Contains required Python packages. |
-| .env | Stores private application credentials. |
-| .env.example | Provides an example of the required environment variables. |
-| scheduler.db | SQLite database file created by the application. |
-| uploads/ | Stores uploaded media files. |
-| tests/ | Contains automated application tests. |
-
-## 6. System Architecture
-
-    User
-      |
-      v
-    Frontend (HTML, CSS, JavaScript)
-      |
-      v
-    FastAPI Backend
-      |
-      +------> LinkedIn OAuth
-      |
-      +------> SQLite Database
-      |              |
-      |              v
-      |       Background Scheduler
-      |              |
-      |              v
-      +------> LinkedIn REST API
-                     |
-                     v
-              LinkedIn Profile
-
-The frontend collects user input. FastAPI handles requests and stores the required information in SQLite.
-
-The background scheduler checks the database for scheduled posts and sends publishing requests to LinkedIn when they become due.
-
-After publishing, the application updates the post status in the database.
-
-## 7. Installation and Setup
+## Installation
 
 ### Prerequisites
 
 - Python 3.11 or newer
-- SQLite 3.35 or newer
 - Git
-- VS Code
-- LinkedIn account
-- LinkedIn Developer Application
+- A LinkedIn account
+- A LinkedIn Developer application
+- Internet access for LinkedIn and optional Gemini API requests
 
-### Step 1: Clone the repository
+### 1. Clone the repository
 
-    git clone YOUR_GITHUB_REPOSITORY_URL
+```powershell
+git clone https://github.com/saksgupta/linkedin-post-scheduler.git
+cd linkedin-post-scheduler
+```
 
-    cd linkedin-post-scheduler
+### 2. Create and activate a virtual environment
 
-### Step 2: Create a virtual environment
+```powershell
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+```
 
-Open PowerShell in the project directory.
+If PowerShell blocks activation, use Command Prompt instead:
 
-    python -m venv venv
+```cmd
+venv\Scripts\activate.bat
+```
 
-### Step 3: Install dependencies
+### 3. Install dependencies
 
-    .\venv\Scripts\python.exe -m pip install -r requirements.txt
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
 
-### Step 4: Create the environment file
+### 4. Create `.env`
 
-Copy the .env.example file and rename the copy to .env.
+```powershell
+Copy-Item .env.example .env
+```
 
-    Copy-Item .env.example .env
+Do not commit `.env`, `scheduler.db`, or uploaded files.
 
-Do not overwrite an existing environment file.
+### 5. Configure LinkedIn
 
-### Step 5: Configure LinkedIn credentials
+Create or select an application at the [LinkedIn Developer Portal](https://www.linkedin.com/developers/apps).
 
-Open the LinkedIn Developer Portal:
-
-https://www.linkedin.com/developers/apps
-
-Create a LinkedIn application or select an existing application.
-
-Under the Products section, enable:
+Configure these products and permissions:
 
 - Sign In with LinkedIn using OpenID Connect
 - Share on LinkedIn
+- OAuth scopes: `openid`, `profile`, `w_member_social`
 
-Under the Auth section:
+Register this local callback in the LinkedIn application:
 
-- Copy the Client ID.
-- Copy the Client Secret.
-- Register the redirect URL configured in the environment file.
+```text
+http://127.0.0.1:8000/auth/linkedin/callback
+```
 
-The local callback URL is:
+Set the matching values in `.env`:
 
-    http://127.0.0.1:8000/auth/linkedin/callback
+```dotenv
+LINKEDIN_CLIENT_ID=your_client_id
+LINKEDIN_CLIENT_SECRET=your_client_secret
+LINKEDIN_REDIRECT_URI=http://127.0.0.1:8000/auth/linkedin/callback
+```
 
-The callback URL must match the configured redirect URL exactly.
+The callback path, hostname, scheme, and redirect URI must match the application's validation rules.
 
-### Step 6: Configure token encryption
+### 6. Configure token encryption
 
-Generate an encryption key if one does not already exist.
+Generate a Fernet key:
 
-    .\venv\Scripts\python.exe -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```powershell
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
 
-Copy the generated key into TOKEN_ENCRYPTION_KEY in the .env file.
+Add the generated key to `.env`:
 
-Do not replace an existing encryption key unnecessarily because previously encrypted tokens may become inaccessible.
+```dotenv
+TOKEN_ENCRYPTION_KEY=generated_fernet_key
+```
 
-### Step 7: Run the application
+Do not replace an existing key because it cannot decrypt previously encrypted LinkedIn tokens.
 
-    .\venv\Scripts\python.exe -m uvicorn main:app --reload
+### 7. Configure Gemini AI writing
 
-### Step 8: Open the application
+Gemini is optional. To enable it, add a Gemini API key:
 
-Dashboard:
+```dotenv
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.8-flash
+```
 
-http://127.0.0.1:8000/dashboard
+The application also accepts `Google_Gemini_api_key` as a fallback environment variable. When `GEMINI_MODEL` is omitted, it uses `gemini-3.8-flash`.
 
-Swagger API documentation:
+You can verify the client independently with:
 
-http://127.0.0.1:8000/docs
+```powershell
+python test_gemini.py
+```
 
-The SQLite database is automatically created or upgraded when the application starts.
+### 8. Run the application
 
-## 8. How the Application Works
+```powershell
+python -m uvicorn main:app --reload
+```
 
-### Step 1: LinkedIn Authentication
+Open:
 
-The user clicks Connect LinkedIn.
+- Dashboard: http://127.0.0.1:8000/dashboard
+- API documentation: http://127.0.0.1:8000/docs
+- Health check: http://127.0.0.1:8000/
 
-The application redirects the user to LinkedIn's authorization page.
+The database and required tables are initialized automatically during startup.
 
-After the user grants permission, LinkedIn returns an authorization code to the application.
+## Using the Dashboard
 
-The backend exchanges the authorization code for an access token.
+1. Open the dashboard and click **Connect LinkedIn**.
+2. Complete LinkedIn authorization.
+3. Choose a post type:
+   - Text
+   - Media
+   - Document
+   - Event announcement
+   - Celebration
+   - Job announcement
+4. Enter the content and, where applicable, event or announcement details.
+5. Add attachments while the post is a draft.
+6. Save the post as a draft, schedule it for later, or publish it now.
+7. Use the manage table to edit, cancel, retry, or delete supported posts.
 
-The access token is encrypted and stored in the database.
+Scheduling requires an ISO-style browser date and time with a timezone. Scheduled times are stored in UTC.
 
-### Step 2: Create a Post
+## AI Writing Assistant
 
-The user manually enters the post content.
+The **AI writing assistant** is available inside **Create post** after LinkedIn is connected.
 
-The user can optionally attach supported media files and select a publishing date and time.
+Supported actions:
 
-### Step 3: Store the Post
+| Action | Input | Output |
+|---|---|---|
+| Generate a post | Topic or theme | One ready-to-edit LinkedIn post |
+| Rewrite current draft | Current editor content | One rewritten post |
+| Change draft tone | Current editor content and selected tone | One revised post |
+| Suggest hashtags | Topic or current draft | One line containing 3 to 5 hashtags |
+| Weekly content ideas | Topic or theme | Seven Monday-through-Sunday ideas |
+| Content calendar drafts | Theme, 2 to 7 post count | Multiple complete calendar drafts |
 
-The backend validates the request and stores the post in SQLite.
+Professional, casual, and educational tones are available for prose generation. Generated posts are plain-text drafts and should be reviewed before scheduling or publishing. AI requests are handled by the server with a 45-second Gemini timeout.
 
-The selected scheduling time is stored in UTC.
+## System Architecture
 
-The post receives a scheduled status when submitted for future publishing.
+```text
+Browser Dashboard
+       |
+       v
+FastAPI Routers
+       |
+       +--> LinkedIn OAuth
+       |
+       +--> SQLite Database
+       |         |
+       |         +--> Accounts
+       |         +--> Sessions
+       |         +--> Posts
+       |         `--> Attachments
+       |
+       +--> Gemini API (optional)
+       |
+       `--> APScheduler worker
+                  |
+                  v
+          LinkedIn REST API
+```
 
-### Step 4: Background Scheduling
+The scheduler runs every 10 seconds and processes at most one scheduler instance. Due posts are conditionally changed from `scheduled` to `processing`, preventing two workers from claiming the same post in SQLite.
 
-APScheduler runs a background job every 10 seconds.
+## Database
 
-The worker checks whether any scheduled posts are ready to be published.
+The SQLite database is stored at `scheduler.db`.
 
-If a post is due, its status is conditionally changed from scheduled to processing.
+### `linkedin_accounts`
 
-### Step 5: Publish to LinkedIn
-
-The backend retrieves and decrypts the user's access token.
-
-If media is attached, the application uploads the media to LinkedIn first.
-
-The application then sends a publishing request to the LinkedIn Posts API.
-
-### Step 6: Update Post Status
-
-If LinkedIn confirms successful publishing, the post status becomes published.
-
-The LinkedIn post ID is stored when available.
-
-If publishing fails, the application determines whether the error is eligible for a retry or requires manual attention.
-
-## 9. Database Schema
-
-The application uses SQLite, which stores data locally in scheduler.db.
-
-There are four main database tables.
-
-### linkedin_accounts
-
-Stores connected LinkedIn account information.
-
-| Stored information | Purpose |
+| Column | Purpose |
 |---|---|
-| Local account ID | Identifies the account in the application |
-| LinkedIn member ID | Identifies the LinkedIn user |
-| Encrypted access token | Authorizes LinkedIn API requests |
-| Token expiration | Tracks token validity |
+| `id` | Local account ID |
+| `linkedin_member_id` | LinkedIn OpenID subject/member ID |
+| `encrypted_access_token` | Fernet-encrypted OAuth access token |
+| `token_expires_at` | UTC token-expiration timestamp |
 
-### sessions
+### `sessions`
 
-Stores browser session information.
-
-| Stored information | Purpose |
+| Column | Purpose |
 |---|---|
-| Hashed session token | Identifies an authenticated browser session |
-| Account ID | Associates the session with an account |
-| Expiration | Determines session validity |
+| `token_hash` | SHA-256 hash of the browser-session cookie |
+| `account_id` | Connected account |
+| `expires_at` | Session expiration timestamp |
 
-### posts
+Sessions expire after seven days.
 
-Stores post content, scheduling details and publishing history.
+### `posts`
 
-| Stored information | Purpose |
+| Column | Purpose |
 |---|---|
-| Account ID | Identifies the post owner |
-| Post content | Stores manually entered text |
-| Post type and details | Stores post configuration |
-| Scheduled time | Determines when to publish |
-| Status | Tracks publishing progress |
-| Unique request ID | Prevents duplicate submissions |
-| Retry count | Tracks retry attempts |
-| Next retry time | Determines when to retry |
-| Error information | Stores publishing failures |
-| LinkedIn post ID | Identifies the published post |
-| Manual verification flag | Identifies uncertain publishing outcomes |
+| `id` | Local post ID |
+| `linkedin_account_id` | Post owner |
+| `content` | Post text |
+| `post_type` | `text`, `media`, `document`, `event`, `celebration`, or `job` |
+| `details` | JSON object containing post-type-specific details |
+| `scheduled_at` | UTC scheduled time, or `NULL` for drafts |
+| `status` | Draft, scheduled, processing, published, failed, or cancelled state |
+| `request_id` | Unique submission/draft key used for duplicate prevention |
+| `retry_count` | Number of retries already used |
+| `next_retry_at` | UTC time for the next retry |
+| `error_message` | Publishing or media error |
+| `linkedin_post_id` | LinkedIn post identifier when available |
+| `needs_manual_verification` | Flag for uncertain publishing outcomes |
+| `created_at` | Creation timestamp |
+| `updated_at` | Last-update timestamp |
 
-### attachments
+### `attachments`
 
-Stores information about uploaded media.
-
-| Stored information | Purpose |
+| Column | Purpose |
 |---|---|
-| Parent post ID | Associates media with a post |
-| Original filename | Stores the uploaded filename |
-| Storage path | Locates the saved file |
-| MIME type | Identifies the file format |
-| File size | Stores the attachment size |
-| LinkedIn asset URN | Identifies uploaded LinkedIn media |
+| `id` | Local attachment ID |
+| `post_id` | Parent post |
+| `name` | Original filename |
+| `path` | Local storage filename |
+| `media_type` | Validated MIME type |
+| `size` | File size in bytes |
+| `asset_urn` | LinkedIn image, video, or document URN |
 
-### Database Relationships
+A post can contain up to 10 attachments.
 
-    linkedin_accounts
-          |
-          | One-to-Many
-          |
-          +------ sessions
-          |
-          +------ posts
-                    |
-                    | One-to-Many
-                    |
-                attachments
-
-One LinkedIn account can have multiple sessions and posts.
-
-One post can have associated attachments.
-
-## 10. Post Status Management
+## Post Statuses
 
 | Status | Description |
 |---|---|
-| Scheduled | Waiting for the scheduled publishing time |
-| Processing | Currently being handled by the background worker |
-| Published | Successfully published on LinkedIn |
-| Failed | Publishing failed or requires attention |
+| `draft` | Saved but not submitted for scheduling or publishing |
+| `scheduled` | Waiting for its scheduled time or retry time |
+| `processing` | Claimed by the background worker |
+| `published` | LinkedIn returned HTTP 201 |
+| `failed` | Publishing or attachment processing failed |
+| `cancelled` | A scheduled post was cancelled |
 
-The application also supports draft creation and cancellation operations.
+Posts can be flagged for manual verification when a successful response is missing a LinkedIn post ID or when an uncertain network/server outcome could have reached LinkedIn.
 
-## 11. Retry Mechanism
+## Retry and Duplicate Behavior
 
-Temporary API failures can occur because of rate limits, network problems or temporary media preparation failures.
+The initial attempt is followed by up to three eligible retries:
 
-The application supports up to three eligible retries after the initial attempt.
-
-| Attempt | Minimum waiting time |
+| Retry | Minimum delay |
 |---|---|
-| Initial attempt | Scheduled publishing time |
-| Retry 1 | 30 seconds |
-| Retry 2 | 60 seconds |
-| Retry 3 | 120 seconds |
+| 1 | 30 seconds |
+| 2 | 60 seconds |
+| 3 | 120 seconds |
 
-The waiting time increases after each eligible failure. This approach is called exponential backoff.
+The worker also respects valid LinkedIn `Retry-After` values when they are later than the default backoff.
 
-If LinkedIn returns a valid Retry-After value requiring a longer wait, the application respects that delay.
+Automatic retries apply to eligible rate limits, connection timeouts, and temporarily processing media. Authentication failures, permission failures, expired tokens, and permanent media or response failures require attention instead.
 
-Expired tokens and permission errors require attention rather than repeated automatic retries.
+Duplicate protection combines:
 
-If the final publishing request has an uncertain outcome, the application flags it for manual verification instead of blindly retrying.
+- Unique post `request_id` values
+- Conditional transition from `scheduled` to `processing`
+- Owner/account checks
+- Request replay validation
+- Manual-verification flags for uncertain outcomes
 
-## 12. Duplicate-Post Prevention
+Exactly-once delivery still cannot be guaranteed if LinkedIn accepts a request and the network response is lost.
 
-Duplicate posts can occur when the same request is submitted multiple times or multiple workers attempt to process the same post.
+## API Reference
 
-The application uses the following mechanisms:
-
-1. A unique request ID prevents duplicate submissions.
-2. A conditional database update changes the post status from scheduled to processing.
-3. Only a worker that successfully claims the post proceeds with publishing.
-4. Uncertain publishing outcomes are flagged for manual verification.
-
-These mechanisms reduce duplicate publishing risks.
-
-However, local database protection alone cannot guarantee exactly-once delivery when LinkedIn accepts a request but the response is lost.
-
-## 13. Security
-
-The application uses the following security mechanisms:
-
-- LinkedIn OAuth 2.0 authorization.
-- Random OAuth state validation.
-- Fernet encryption for access tokens.
-- Hashed browser session tokens.
-- Account-specific access to posts and attachments.
-- Environment variables for private credentials.
-- Private storage for uploaded files.
-- Request and input validation.
-
-Sensitive files such as .env, scheduler.db and uploads/ should not be committed to GitHub.
-
-## 14. Application API Endpoints
-
-### Authentication APIs
+### Authentication
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | /auth/linkedin/login | Start LinkedIn authorization |
-| GET | /auth/linkedin/callback | Handle OAuth callback |
-| GET | /auth/linkedin/accounts | Retrieve connected account |
-| POST | /auth/linkedin/logout | End browser session |
+| `GET` | `/auth/linkedin/login` | Start OAuth authorization; supports `?dashboard=true` |
+| `GET` | `/auth/linkedin/callback` | Complete OAuth authorization |
+| `GET` | `/auth/linkedin/accounts` | Retrieve the connected account |
+| `POST` | `/auth/linkedin/logout` | End the browser session |
 
-### Post APIs
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | /posts | Retrieve posts |
-| POST | /posts | Schedule a text post |
-| POST | /posts/drafts | Create a draft |
-| PATCH | /posts/{id} | Edit or submit a pending post |
-| POST | /posts/{id}/cancel | Cancel a pending post |
-| POST | /posts/{id}/retry | Retry an eligible failed post |
-| DELETE | /posts/{id} | Delete a draft |
-
-### Attachment APIs
+### Posts
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | /posts/{id}/attachments | Upload an attachment |
-| GET | /attachments/{id} | Retrieve an attachment |
-| GET | /attachments/{id}/preview | Preview supported content |
-| DELETE | /attachments/{id} | Remove a draft attachment |
+| `GET` | `/posts` | List posts owned by the current account |
+| `POST` | `/posts` | Submit or replay a legacy text-post scheduling request |
+| `POST` | `/posts/drafts` | Create or reuse a draft |
+| `PATCH` | `/posts/{id}` | Save, schedule, or publish a draft |
+| `POST` | `/posts/{id}/cancel` | Cancel a scheduled post |
+| `POST` | `/posts/{id}/retry` | Retry a confirmed failed post |
+| `DELETE` | `/posts/{id}` | Delete a draft |
 
-All API endpoints can be explored using FastAPI Swagger documentation at /docs.
+### Attachments
 
-## 15. LinkedIn API Integration
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/posts/{id}/attachments` | Upload one attachment to a draft |
+| `GET` | `/attachments/{id}` | Download or view an owned attachment |
+| `GET` | `/attachments/{id}/preview` | Extract text for a DOCX or PPTX preview |
+| `DELETE` | `/attachments/{id}` | Remove an attachment from a draft |
 
-The application communicates with LinkedIn for authorization, profile information, media uploads and post publishing.
+### AI Writing
 
-| LinkedIn API | Purpose |
-|---|---|
-| /oauth/v2/authorization | Request user authorization |
-| /oauth/v2/accessToken | Exchange authorization code for access token |
-| /v2/userinfo | Retrieve LinkedIn member information |
-| /rest/images | Initialize image uploads |
-| /rest/videos | Initialize and finalize video uploads |
-| /rest/posts | Publish LinkedIn posts |
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/ai/generate` | Generate, rewrite, retone, hashtag, ideas, or calendar output |
 
-The application uses the following OAuth permissions:
+Swagger UI is available at `/docs`.
 
-- openid
-- profile
-- w_member_social
+## Security
 
-Media operations depend on the permissions available to the LinkedIn Developer Application.
+- OAuth state is random and validated on callback
+- Access tokens are encrypted with Fernet
+- Browser-session IDs are stored only as SHA-256 hashes
+- Session cookies are HTTP-only, SameSite=Lax, and secure when HTTPS
+- Mutating browser requests require `X-Scheduler-Request: 1`
+- Post and attachment queries are account-scoped
+- Attachments are stored outside public static routes
+- Upload MIME types, signatures, sizes, and names are validated
+- Private credentials remain in `.env`
 
-## 16. Error Handling and Logging
+Do not expose `scheduler.db`, `.env`, or `uploads/` through a public web server.
 
-The application handles errors such as:
+## Testing
 
-- Invalid input.
-- Expired access tokens.
-- Missing API permissions.
-- API rate limits.
-- Network failures.
-- Media upload failures.
-- Duplicate requests.
-- Uncertain publishing responses.
+Run the automated test suite:
 
-Publishing errors and retry information are stored with the post record.
+```powershell
+python -m unittest discover -s tests -v
+```
 
-Invalid input returns HTTP 422, while conflicting requests or invalid post operations return HTTP 409.
+The tests use temporary databases and mocked LinkedIn HTTP behavior. They cover scheduling, retries, concurrent claims, duplicate submissions, migrations, attachments, document previews, dashboard flows, and manual-verification outcomes.
 
-## 17. Testing
+Suggested manual checks:
 
-Run automated tests using:
+- Connect and sign out of LinkedIn
+- Create each post type
+- Save and edit a draft
+- Upload each supported attachment type
+- Preview DOCX and PPTX text
+- Publish immediately
+- Schedule, edit, and cancel a post
+- Verify a published post on LinkedIn
+- Reconnect an expired account
+- Restart the server with scheduled posts pending
+- Review retry and manual-verification states
+- Test Gemini generation when the API key is configured
 
-    .\venv\Scripts\python.exe -m unittest discover -s tests -v
+## Troubleshooting
 
-The automated tests use temporary databases and test doubles for remote API requests.
+### Missing LinkedIn settings
 
-### Manual Testing Checklist
+Verify all three LinkedIn variables in `.env` and restart Uvicorn.
 
-- [ ] Connect LinkedIn successfully.
-- [ ] Verify account information.
-- [ ] Create a text post.
-- [ ] Publish a post immediately.
-- [ ] Schedule a future post.
-- [ ] Verify the actual post on LinkedIn.
-- [ ] Upload and publish an image.
-- [ ] Upload and publish a video.
-- [ ] Edit a pending post.
-- [ ] Cancel a pending post.
-- [ ] Verify retry handling.
-- [ ] Verify duplicate-post prevention.
-- [ ] Restart the server and verify scheduled posts remain stored.
-- [ ] Verify publishing status and error information.
+### Invalid redirect URI
 
-## 18. Current Limitations
+The LinkedIn Developer application and `.env` value must exactly match:
 
-- The backend and background scheduler must be running for scheduled publishing.
-- LinkedIn API operations depend on granted permissions.
-- Expired tokens may require the user to reconnect.
-- Scheduled publishing is checked at 10-second intervals.
-- The current application uses local SQLite history rather than retrieving the complete LinkedIn post history.
-- An interrupted publishing operation may require manual verification.
-- Signing out ends the browser session. Full account disconnection and saved-token removal require separate implementation.
+```text
+http://127.0.0.1:8000/auth/linkedin/callback
+```
 
-## 19. Future Improvements
+### Missing or invalid encryption key
 
-- Full LinkedIn account disconnection.
-- Improved profile display.
-- Simplified post editor.
-- Cloud deployment.
-- PostgreSQL database integration for larger-scale usage.
-- Improved application monitoring.
+Generate a Fernet key and set `TOKEN_ENCRYPTION_KEY`. Keep the key stable to retain access to existing tokens.
 
-## 20. Official Documentation
+### AI writing unavailable
 
-- Python: https://docs.python.org/3/
-- FastAPI: https://fastapi.tiangolo.com/
-- SQLite: https://www.sqlite.org/docs.html
-- APScheduler: https://apscheduler.readthedocs.io/en/3.x/
-- LinkedIn OAuth: https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow
-- LinkedIn Posts API: https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api
-- LinkedIn Images API: https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/images-api
-- LinkedIn Videos API: https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/videos-api
+Set `GEMINI_API_KEY`, restart the server, and confirm the configured model is available to your Gemini account.
 
-## 21. Project Links
+### Post remains processing
 
-GitHub Repository: Add repository URL here.
+Check server logs and SQLite status. An interrupted worker or database result may require review before resubmission.
 
-Live Demo: Add deployment URL if available.
+### Media upload fails
+
+Confirm the LinkedIn app has the required products and permissions, then verify the attachment format and size. The API version can be overridden with `LINKEDIN_API_VERSION`; its default is `202609`.
+
+## Limitations
+
+- The server and scheduler must run for scheduled posts to publish.
+- Scheduling persistence is local to SQLite and is not suitable for multi-instance deployment without coordination changes.
+- LinkedIn publishing and media permissions vary by app status and developer product access.
+- A post can require manual verification after an uncertain interrupted or lost-response outcome.
+- The application does not retrieve or synchronize a complete LinkedIn post history.
+- Signing out ends the browser session but does not revoke LinkedIn credentials on LinkedIn.
+- Gemini availability and quotas depend on the external API account.
+
+## Official Documentation
+
+- [Python](https://docs.python.org/3/)
+- [FastAPI](https://fastapi.tiangolo.com/)
+- [SQLite](https://www.sqlite.org/docs.html)
+- [APScheduler](https://apscheduler.readthedocs.io/en/3.x/)
+- [LinkedIn OAuth](https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow)
+- [LinkedIn Posts API](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api)
+- [LinkedIn Images API](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/images-api)
+- [LinkedIn Videos API](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/videos-api)
+- [Google Gemini API](https://ai.google.dev/gemini-api/docs)
 
 ## Author
 
 Sakshi Gupta
-
-LinkedIn Post Scheduler — AI/LLM Engineer Technical Assessment.

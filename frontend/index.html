@@ -22,6 +22,36 @@
   <section id="dashboard" class="panel"><h2>Overview</h2><dl id="stats" class="stats"></dl></section>
   <section id="create" class="panel">
     <div class="section-header"><h2 id="editor-title">Create post</h2><button id="clear" class="button button-secondary">New post</button></div>
+    <details class="ai-panel">
+      <summary>AI writing assistant</summary>
+      <form id="ai-form">
+        <div class="ai-options">
+          <label class="field">Action<select id="ai-action">
+            <option value="post">Generate a post</option>
+            <option value="rewrite">Rewrite current draft</option>
+            <option value="hashtags">Suggest hashtags</option>
+            <option value="tone">Change draft tone</option>
+            <option value="ideas">Weekly content ideas</option>
+            <option value="calendar">Content calendar drafts</option>
+          </select></label>
+          <label class="field" id="ai-tone-field">Tone<select id="ai-tone">
+            <option value="professional">Professional</option>
+            <option value="casual">Casual</option>
+            <option value="educational">Educational</option>
+          </select></label>
+          <label class="field" id="ai-count-field" hidden>Number of posts<select id="ai-count">
+            <option>2</option><option>3</option><option>4</option>
+            <option selected>5</option><option>6</option><option>7</option>
+          </select></label>
+        </div>
+        <label class="field" id="ai-topic-field">Topic or theme
+          <textarea id="ai-topic" rows="2" maxlength="3000" placeholder="What should the post be about?"></textarea>
+        </label>
+        <button class="button button-secondary" id="ai-submit">Generate</button>
+        <p id="ai-message" class="message" role="status"></p>
+        <div id="ai-results"></div>
+      </form>
+    </details>
     <form id="editor">
       <label class="field">Post type<select id="kind">
         <option value="text">Text</option><option value="media">Media</option><option value="document">Document</option>

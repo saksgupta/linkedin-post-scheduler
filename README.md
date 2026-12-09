@@ -1,6 +1,6 @@
 # LinkedIn Post Scheduler
 
-LinkedIn Post Scheduler is a FastAPI application for writing, reviewing, scheduling, publishing, and managing LinkedIn posts. It provides a browser dashboard, LinkedIn OAuth 2.0 authentication, SQLite-backed post storage, media attachments, an optional Gemini AI writing assistant, and a background scheduler.
+LinkedIn Post Scheduler is a FastAPI application for writing, reviewing, scheduling, publishing, and managing LinkedIn posts. It provides a browser dashboard, LinkedIn OAuth 2.0 authentication, SQLite-backed post storage, media attachments, an  Gemini AI writing assistant, and a background scheduler.
 
 The application can publish text, image, video, and document posts, as well as event, celebration, and job announcements.
 
@@ -35,7 +35,7 @@ The application can publish text, image, video, and document posts, as well as e
 | APScheduler 3.11 | Background scheduling |
 | LinkedIn OAuth 2.0 | Account connection |
 | LinkedIn REST API | Post and media publishing |
-| Google Gemini API | Optional AI writing assistance |
+| Google Gemini API | AI writing assistance |
 | `google-genai` | Gemini API client |
 | Cryptography / Fernet | Access-token encryption |
 | HTML, CSS, and JavaScript | Browser dashboard |
@@ -81,7 +81,7 @@ linkedin-post-scheduler/
 - Git
 - A LinkedIn account
 - A LinkedIn Developer application
-- Internet access for LinkedIn and optional Gemini API requests
+- Internet access for LinkedIn and  Gemini API requests
 
 ### 1. Clone the repository
 
@@ -162,7 +162,7 @@ Do not replace an existing key because it cannot decrypt previously encrypted Li
 
 ### 7. Configure Gemini AI writing
 
-Gemini is optional. To enable it, add a Gemini API key:
+ To enable Gemini, add a Gemini API key:
 
 ```dotenv
 GEMINI_API_KEY=your_gemini_api_key
@@ -243,7 +243,7 @@ FastAPI Routers
        |         +--> Posts
        |         `--> Attachments
        |
-       +--> Gemini API (optional)
+       +--> Gemini API 
        |
        `--> APScheduler worker
                   |

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinkedIn Post Scheduler</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/dashboard.js" defer></script>
+</head>
+<body>
+<main class="dashboard">
+  <header class="page-header">
+    <div><h1>LinkedIn Post Scheduler</h1><p>Write, schedule, and manage your LinkedIn posts.</p></div>
+    <a class="button button-primary" href="/auth/linkedin/login?dashboard=true">Connect LinkedIn</a>
+  </header>
+  <nav aria-label="Scheduler">
+    <a href="#dashboard">Dashboard</a><a href="#create">Create Post</a>
+    <a href="#manage" data-status="scheduled">Scheduled Posts</a><a href="#manage" data-status="published">Published Posts</a>
+    <a href="#manage" data-status="failed">Failed Posts</a><a href="#settings">Settings</a>
+  </nav>
+  <p id="notice" class="notice" role="status">Checking connection...</p>
+  <section id="dashboard" class="panel"><h2>Overview</h2><dl id="stats" class="stats"></dl></section>
+  <section id="create" class="panel">
+    <div class="section-header"><h2 id="editor-title">Create post</h2><button id="clear" class="button button-secondary">New post</button></div>
+    <form id="editor">
+      <label class="field">Post type<select id="kind">
+        <option value="text">Text</option><option value="media">Media</option><option value="document">Document</option>
+        <option value="event">Event announcement</option><option value="celebration">Celebration</option><option value="job">Job announcement</option>
+      </select></label>
+      <div id="details" hidden><div id="detail-fields"></div><button id="insert" type="button" class="button button-secondary">Insert details into post</button></div>
+      <label class="field">Post content<textarea id="content" rows="6" maxlength="3000"></textarea><span class="field-note" id="count">0 / 3,000</span></label>
+      <label class="field" id="upload" hidden>Attachments<input id="files" type="file" multiple><span class="field-note" id="file-help"></span></label>
+      <div id="previews" class="previews"></div>
+      <label class="field">Scheduled date and time<input id="date" type="datetime-local"><span class="field-note" id="zone"></span></label>
+      <div class="actions">
+        <button class="button button-secondary" value="draft">Save draft</button>
+        <button class="button button-primary" value="schedule">Schedule</button>
+        <button class="button button-secondary" value="now">Publish now</button>
+      </div>
+      <p id="editor-message" class="message" role="status"></p>
+    </form>
+  </section>
+  <section id="manage" class="panel">
+    <div class="section-header"><h2>Manage posts</h2><button id="refresh" class="button button-secondary">Refresh</button></div>
+    <label>Status<select id="filter"><option value="">All posts</option><option>draft</option><option>scheduled</option><option>upcoming</option><option>processing</option><option>published</option><option>failed</option><option>cancelled</option></select></label>
+    <p id="posts-message" class="message" role="status"></p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Posts" id="table-wrap" hidden>
+      <table><thead><tr><th scope="col">Post</th><th scope="col">Dates</th><th scope="col">Status</th><th scope="col">Details</th><th scope="col">Actions</th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+  </section>
+  <section id="settings" class="panel"><h2>Settings</h2><p id="account-note"></p><button id="logout" class="button button-secondary" hidden>Sign out</button></section>
+</main>
+</body>
+</html>

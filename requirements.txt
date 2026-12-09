@@ -1,0 +1,8 @@
+APScheduler==3.11.0
+cryptography==51.0.1
+fastapi==0.165.2
+pydantic==2.14.4
+python-dotenv==1.2.4
+python-multipart==0.0.34
+requests==2.34.2
+uvicorn==0.56.0

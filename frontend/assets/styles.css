@@ -1,0 +1,139 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #172434;
+  background: #f1f5f9;
+  line-height: 1.5;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+.dashboard {
+  width: min(100% - 2rem, 67rem);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 4rem) 0;
+}
+
+.page-header, .section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page-header { margin-bottom: 1.75rem; }
+
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); letter-spacing: -.035em; line-height: 1.15; }
+h2 { font-size: 1.3rem; letter-spacing: -.015em; }
+.page-header p { color: #526375; margin-top: .5rem; }
+
+.panel {
+  background: #fff;
+  border: 1px solid #dce4ed;
+  border-radius: 1rem;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 16px #1e395408;
+}
+
+.notice {
+  margin: .85rem 0 1.3rem;
+  padding: .7rem .85rem;
+  background: #edf5ff;
+  color: #244866;
+  border-radius: .45rem;
+}
+
+.field { display: grid; gap: .35rem; margin-bottom: 1.1rem; }
+label { font-weight: 650; }
+textarea, input, select, button { font: inherit; }
+
+textarea, input, select {
+  width: 100%;
+  min-width: 0;
+  padding: .7rem .75rem;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #a99fb1;
+  border-radius: .45rem;
+}
+
+textarea { resize: vertical; }
+input[type="datetime-local"], select { max-width: 30rem; }
+
+.field-note, .message, td { font-size: .9rem; }
+.field-note, .message { color: #526375; }
+.message { margin-top: .65rem; }
+.message:empty { display: none; }
+.error { color: #a62826; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.65rem;
+  padding: .55rem .95rem;
+  border: 1px solid transparent;
+  border-radius: .45rem;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button-primary { color: white; background: #095d9e; }
+.button-primary:hover { background: #084c80; }
+.button-secondary { color: #095386; background: white; border-color: #a7bfd3; }
+.button-secondary:hover { background: #eff7ff; }
+.button:disabled { opacity: .55; cursor: default; }
+
+:focus-visible { outline: 3px solid #2d86c9; outline-offset: 3px; }
+
+.table-scroll { overflow-x: auto; margin-top: .9rem; }
+table { width: 100%; min-width: 42rem; border-collapse: collapse; }
+
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: .75rem;
+  border-bottom: 1px solid #e0e8f0;
+}
+
+th { background: #f4f7fb; font-size: .85rem; }
+td:first-child { min-width: 10rem; max-width: 19rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+td:last-child { min-width: 12rem; overflow-wrap: anywhere; }
+td:nth-child(4) { white-space: nowrap; }
+
+.status {
+  display: inline-block;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 700;
+}
+.status-scheduled { background: #e5efff; color: #12467f; }
+.status-processing { background: #fff2d6; color: #754d05; }
+.status-published { background: #dff5e8; color: #155838; }
+.status-failed { background: #fce8e6; color: #902823; }
+
+.detail + .detail { margin-top: .3rem; }
+
+@media (max-width: 38rem) {
+  .page-header { align-items: flex-start; flex-direction: column; }
+  .button-primary { width: 100%; }
+}
+nav, .actions, .previews { display: flex; flex-wrap: wrap; gap: .6rem; }
+nav { margin-bottom: 1rem; }
+nav a { color: #095386; padding: .4rem .5rem; font-weight: 650; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+#notice, #details, .previews, #account-note { margin-bottom: 1rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .65rem; }
+.stats div { background: #edf5ff; padding: .7rem; border-radius: .45rem; }
+.stats dd { margin: 0; font-size: 1.45rem; font-weight: 750; }
+.previews div, td a { display: block; }
+.previews img, .previews video, td img, td video { display: block; width: min(9rem, 100%); max-height: 8rem; object-fit: contain; }
+.previews .button, td .button { margin: .25rem .3rem .25rem 0; }
+td { white-space: pre-line; overflow-wrap: anywhere; }
+#filter { display: block; margin-top: .4rem; }
